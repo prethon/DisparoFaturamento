@@ -105,7 +105,8 @@ erp:
 summary:
   enabled: true
   top_n: 3
-  alert_zero_sales: true
+  alert_zero_sales: false
+  ignore_zero_in_ranking: true
 
 output:
   filename_pattern: "vendas_{tipo}_{periodo}.pdf"  # {tipo}, {periodo} e {timestamp}

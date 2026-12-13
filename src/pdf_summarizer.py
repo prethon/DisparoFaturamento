@@ -122,7 +122,8 @@ def build_executive_summary(
         return None
 
     top_n = max(1, int(summary_cfg.get("top_n", 3)))
-    alert_zero = bool(summary_cfg.get("alert_zero_sales", True))
+    alert_zero = bool(summary_cfg.get("alert_zero_sales", False))
+    ignore_zero_in_ranking = bool(summary_cfg.get("ignore_zero_in_ranking", True))
 
     by_key = {item.key: item for item in artifacts}
     daily_artifact = by_key.get("diario") or (artifacts[0] if artifacts else None)
@@ -166,17 +167,23 @@ def build_executive_summary(
             )
 
     if daily_data.branches:
-        ranked = sorted(daily_data.branches, key=lambda b: b.total_sales, reverse=True)
-        lines.append("")
-        lines.append(f"*Top {min(top_n, len(ranked))} Filiais (Dia):*")
-        for pos, branch in enumerate(ranked[:top_n], start=1):
-            lines.append(f"{pos}. {_short_branch_name(branch.name)}: {_format_brl(branch.total_sales)}")
-
-        if len(ranked) > top_n:
+        ranking_pool = (
+            [b for b in daily_data.branches if b.total_sales > 0]
+            if ignore_zero_in_ranking
+            else daily_data.branches
+        )
+        ranked = sorted(ranking_pool, key=lambda b: b.total_sales, reverse=True)
+        if ranked:
             lines.append("")
-            lines.append(f"*Menores {min(top_n, len(ranked))} Filiais (Dia):*")
-            for branch in reversed(ranked[-top_n:]):
-                lines.append(f"• {_short_branch_name(branch.name)}: {_format_brl(branch.total_sales)}")
+            lines.append(f"*Top {min(top_n, len(ranked))} Filiais (Dia):*")
+            for pos, branch in enumerate(ranked[:top_n], start=1):
+                lines.append(f"{pos}. {_short_branch_name(branch.name)}: {_format_brl(branch.total_sales)}")
+
+            if len(ranked) > top_n:
+                lines.append("")
+                lines.append(f"*Menores {min(top_n, len(ranked))} Filiais (Dia):*")
+                for branch in reversed(ranked[-top_n:]):
+                    lines.append(f"• {_short_branch_name(branch.name)}: {_format_brl(branch.total_sales)}")
 
         if alert_zero:
             zero_branches = [b for b in daily_data.branches if b.total_sales <= 0]

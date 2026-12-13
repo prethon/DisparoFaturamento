@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -72,7 +73,10 @@ def _normalize_repo(repo_value: str) -> str:
 
 def _http_get_bytes(url: str, token: str | None = None, accept: str | None = None, timeout: int = 20) -> bytes:
     """Realiza GET HTTP/HTTPS simples com cabeçalhos opcionais do GitHub."""
-    headers = {"User-Agent": "DisparoFaturamento-Updater/1.0"}
+    headers = {
+        "User-Agent": "DisparoFaturamento-Updater/1.0",
+        "Cache-Control": "no-cache",
+    }
     if token:
         headers["Authorization"] = f"Bearer {token}"
     if accept:
@@ -83,12 +87,13 @@ def _http_get_bytes(url: str, token: str | None = None, accept: str | None = Non
 
 
 def _fetch_remote_version(repo_slug: str, branch: str, token: str | None) -> str:
-    """Busca o conteúdo do arquivo VERSION no repositório remoto."""
+    """Busca o conteúdo do arquivo VERSION no repositório remoto sem cache."""
+    cache_bust = int(time.time())
     if token:
-        url = f"https://api.github.com/repos/{repo_slug}/contents/VERSION?ref={branch}"
+        url = f"https://api.github.com/repos/{repo_slug}/contents/VERSION?ref={branch}&t={cache_bust}"
         data = _http_get_bytes(url, token=token, accept="application/vnd.github.raw")
     else:
-        url = f"https://raw.githubusercontent.com/{repo_slug}/{branch}/VERSION"
+        url = f"https://raw.githubusercontent.com/{repo_slug}/{branch}/VERSION?t={cache_bust}"
         data = _http_get_bytes(url)
     return data.decode("utf-8").strip()
 

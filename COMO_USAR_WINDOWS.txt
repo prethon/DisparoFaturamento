@@ -1,0 +1,28 @@
+COMO USAR EM OUTRA MAQUINA (WINDOWS)
+=====================================
+
+1. O QUE COPIAR DO MAC PARA O WINDOWS
+   Copie a pasta DisparoFaturamento para um local simples no Windows
+   (ex.: C:\DisparoFaturamento), MAS NAO COPIE estas duas pastas do Mac:
+   - .venv/          (sera recriada automaticamente para Windows)
+   - .pw-browsers/   (o navegador do Windows sera baixado automaticamente)
+
+   Pode copiar junto (ja configurado!):
+   - .env
+   - config\settings.yaml
+   - .pw-session-wpp\  (opcional: mantem a sessao do WhatsApp Web; feche o navegador antes de copiar)
+
+2. PRE-REQUISITO NO WINDOWS
+   - Ter Python 3.10+ instalado (https://www.python.org/downloads/).
+   - Na instalacao do Python, marque a opcao "Add Python to PATH".
+
+3. PRIMEIRA EXECUCAO NO WINDOWS
+   - De dois cliques no arquivo: abrir_interface.bat
+   - Na primeira vez, ele vai criar .venv\, instalar as bibliotecas e baixar o Chromium automaticamente.
+   - Se a sessao do WhatsApp Web pedir QR Code no novo PC, clique em "Parear WhatsApp (QR Code)" e escaneie.
+   - Clique em "Executar Envio Agora" para confirmar que tudo rodou certinho.
+
+4. AGENDAR O ENVIO DIARIO
+   - Escolha o horario desejado em "Horário do envio diário" (ex.: 01:00).
+   - Clique em "Agendar Envio Diário".
+   - Isso cria automaticamente a tarefa no Agendador de Tarefas do Windows (DisparoFaturamento_Diario) para rodar em segundo plano todos os dias nesse horario.

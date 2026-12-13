@@ -1,0 +1,21 @@
+# Ambiente virtual e Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Credenciais, tokens e configuração local da máquina
+.env
+config/settings.yaml
+
+# Sessão e navegadores locais do Playwright
+.pw-browsers/
+.pw-session-wpp/
+
+# Arquivos gerados em execução e pacotes locais
+downloads/
+logs/
+data/
+*.zip
+.DS_Store
+Thumbs.db

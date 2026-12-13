@@ -1,0 +1,138 @@
+# Configuração do ERP e WhatsApp Web (modelo portátil)
+
+erp:
+  url: "http://187.123.95.61:4647/sgfpod1/Login.pod"
+  report_url: ""  # Opcional: se vazio, usa menu_steps
+  download_mode: "popup"  # "popup" (abre nova aba com PDF) ou "download" (expect_download direto)
+
+  # Relatórios a serem gerados em sequência na mesma sessão
+  reports:
+    - key: "diario"
+      label: "Vendas Dia Anterior"
+      date_mode: "yesterday"
+    - key: "mensal"
+      label: "Vendas Acumulado do Mês"
+      date_mode: "month_to_yesterday"
+
+  selectors:
+    username_input:
+      role: "textbox"
+      name: "Usuário"
+    password_input:
+      role: "textbox"
+      name: "Senha"
+    login_button:
+      role: "button"
+      name: "Login [F2]"
+    post_login_indicator:
+      selector: "a"
+      has_text_regex: "^Relatórios$"
+      nth: 1
+
+    menu_steps:
+      - action: "click"
+        description: "Menu Relatórios"
+        target:
+          selector: "a"
+          has_text_regex: "^Relatórios$"
+          nth: 1
+      - action: "click"
+        description: "Submenu Vendas"
+        target:
+          selector: "#ul123 a"
+          has_text_regex: "^Vendas$"
+      - action: "click"
+        description: "Submenu Outros"
+        target:
+          selector: "#ul126 a"
+          has_text_regex: "^Outros$"
+      - action: "click"
+        description: "Vendas por Data"
+        target:
+          role: "link"
+          name: "Vendas por Data"
+
+    report_options_steps:
+      - action: "check"
+        description: "Desconsiderar Filiais"
+        target:
+          group: "Filiais"
+          label: "Desconsiderar"
+      - action: "fill"
+        description: "Informar Filial 99 para desconsiderar"
+        target: "#cod_filialEntrada"
+        value: "99"
+        press: "Enter"
+      - action: "click"
+        description: "Agrupamento Filiais"
+        target: "#agrup_fil_filLabel"
+      - action: "check"
+        description: "Radio Filiais"
+        target:
+          role: "radio"
+          name: "Filiais"
+          exact: true
+      - action: "click"
+        description: "Aba Dados II"
+        target:
+          role: "link"
+          name: "Dados II"
+      - action: "check"
+        description: "Relatório Resumido"
+        target:
+          role: "radio"
+          name: "Relatório Resumido"
+
+    start_date_input:
+      selector: ".input-group input:visible"
+      nth: 0
+    end_date_input:
+      selector: ".input-group input:visible"
+      nth: 1
+    generate_button:
+      role: "button"
+      name: "Gerar Relatório [F2]"
+
+  timeouts:
+    navigation_ms: 30000
+    element_ms: 15000
+    download_ms: 60000
+  recovery:
+    max_attempts: 4
+    retry_interval_seconds: 900
+    notify_on_final_failure: true
+
+summary:
+  enabled: true
+  top_n: 3
+  alert_zero_sales: true
+
+output:
+  filename_pattern: "vendas_{tipo}_{periodo}.pdf"  # {tipo}, {periodo} e {timestamp}
+
+schedule:
+  daily_time: "01:00"
+
+updater:
+  repo: ""  # Ex.: "seu-usuario/DisparoFaturamento" ou URL do repositório no GitHub
+  branch: "main"
+  auto_update: true
+
+whatsapp:
+  url: "https://web.whatsapp.com"
+  group_name: "Nome Exato do Grupo"
+  phone_numbers: ""  # Opcional: 1 ou mais números com DDI+DDD separados por vírgula (ex.: 5599984152031, 5599912345678)
+  caption_template: ""
+  max_retries: 3
+  retry_delay_ms: 3000
+  timeouts:
+    login_qr_ms: 120000
+    search_ms: 20000
+    send_ms: 30000
+  selectors:
+    chat_list_ready: "div[aria-label='Lista de conversas'], div[aria-label='Chat list'], #pane-side"
+    search_box: "div[contenteditable='true'][data-tab='3'], div[role='textbox'][aria-label*='Pesquisar'], div[role='textbox'][aria-label*='Search'], input[placeholder*='Pesquisar'], input[placeholder*='Search'], #side div[contenteditable='true'], #side input"
+    attach_button: "#main footer [aria-label*='Anexar' i], #main footer [aria-label*='Attach' i], #main footer [title*='Anexar' i], #main footer span[data-icon*='clip' i], #main footer span[data-icon*='attach' i], #main footer span[data-icon*='plus' i]"
+    document_input: "input[type='file'][accept='*'], input[type='file']:not([accept*='image'])"
+    caption_input: "div[contenteditable='true'][aria-label*='legenda'], div[contenteditable='true'][aria-label*='caption'], div[contenteditable='true'][aria-label*='mensagem'], div[contenteditable='true'][aria-label*='message'], div[contenteditable='true'][data-tab='10']"
+    send_button: "[aria-label='Enviar'], [aria-label='Send'], span[data-icon*='send']"

@@ -17,6 +17,8 @@ from dotenv import load_dotenv
 
 from src.config import ProjectPaths
 
+DEFAULT_GITHUB_REPO = "prethon/DisparoFaturamento"
+
 _PROTECTED_PREFIXES = (
     ".env",
     "config/settings.yaml",
@@ -152,10 +154,7 @@ def check_and_update(
 ) -> bool:
     """Verifica se há nova versão no GitHub e aplica a atualização preservando dados locais."""
     updater_cfg = settings.get("updater", {})
-    raw_repo = str(updater_cfg.get("repo", "")).strip()
-    if not raw_repo:
-        logger.info("Atualizador: 'updater.repo' não configurado em config/settings.yaml.")
-        return False
+    raw_repo = str(updater_cfg.get("repo", "")).strip() or DEFAULT_GITHUB_REPO
 
     branch = str(updater_cfg.get("branch", "main")).strip() or "main"
     load_dotenv(dotenv_path=paths.env_file, override=False)

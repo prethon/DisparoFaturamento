@@ -114,7 +114,7 @@ schedule:
   daily_time: "01:00"
 
 updater:
-  repo: ""  # Ex.: "seu-usuario/DisparoFaturamento" ou URL do repositório no GitHub
+  repo: "prethon/DisparoFaturamento"
   branch: "main"
   auto_update: true
 

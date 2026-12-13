@@ -140,7 +140,7 @@ def main() -> int:
 
     # Auto-atualização silenciosa antes do disparo (quando configurada)
     updater_cfg = settings.get("updater", {})
-    if bool(updater_cfg.get("auto_update", True)) and str(updater_cfg.get("repo", "")).strip():
+    if bool(updater_cfg.get("auto_update", True)):
         try:
             check_and_update(paths=paths, settings=settings, logger=logger, force=False)
         except Exception as exc:  # noqa: BLE001

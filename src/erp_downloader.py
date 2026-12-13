@@ -164,6 +164,9 @@ def _build_target_pdf_path(
     end_dt: date,
 ) -> Path:
     """Gera o caminho final previsível para o PDF usando a data/período real do relatório."""
+    if pattern in ("vendas_{tipo}_{timestamp}.pdf", "relatorio_{timestamp}.pdf"):
+        pattern = "vendas_{tipo}_{periodo}.pdf"
+
     timestamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
     start_slug = start_dt.strftime("%d-%m-%Y")
     end_slug = end_dt.strftime("%d-%m-%Y")

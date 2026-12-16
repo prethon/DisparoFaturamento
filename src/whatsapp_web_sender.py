@@ -315,13 +315,64 @@ def _send_artifacts_in_open_chat(
 
     if summary_message:
         logger.info("Enviando resumo executivo para '%s'...", target_label)
-        msg_box = page.locator("#main footer div[contenteditable='true']").first
-        msg_box.wait_for(state="visible", timeout=search_timeout)
-        msg_box.click()
-        msg_box.fill(summary_message)
+        _send_text_message_in_open_chat(
+            page=page,
+            text=summary_message,
+            confirm_snippet="Resumo de Faturamento",
+            search_timeout=search_timeout,
+            send_timeout=send_timeout,
+        )
+        logger.info("Resumo executivo confirmado e enviado para '%s'.", target_label)
+
+
+def _send_text_message_in_open_chat(
+    page: Page,
+    text: str,
+    confirm_snippet: str,
+    search_timeout: int,
+    send_timeout: int,
+) -> None:
+    """Digita uma mensagem multilinha com Shift+Enter, envia e confirma aparição no chat."""
+    msg_box = page.locator("#main footer div[contenteditable='true']").first
+    msg_box.wait_for(state="visible", timeout=search_timeout)
+    msg_box.click()
+
+    # Limpa eventual rascunho anterior no campo
+    page.keyboard.press("Control+A")
+    page.keyboard.press("Meta+A")
+    page.keyboard.press("Backspace")
+
+    lines = text.splitlines()
+    for idx, line in enumerate(lines):
+        if idx > 0:
+            page.keyboard.press("Shift+Enter")
+        if line:
+            page.keyboard.insert_text(line)
+
+    footer_send = _visible_locator(
+        page,
+        "#main footer [aria-label='Enviar'], #main footer [aria-label='Send'], #main footer span[data-icon*='send' i]",
+    )
+    try:
+        footer_send.wait_for(state="visible", timeout=2000)
+        footer_send.click()
+    except PlaywrightTimeoutError:
         page.keyboard.press("Enter")
-        page.wait_for_timeout(2000)
-        logger.info("Resumo executivo enviado para '%s'.", target_label)
+
+    # Se o texto ainda permanecer na caixa, força um Enter extra
+    page.wait_for_timeout(500)
+    try:
+        if msg_box.inner_text().strip():
+            msg_box.click()
+            page.keyboard.press("Enter")
+    except Exception:  # noqa: BLE001
+        pass
+
+    if confirm_snippet:
+        page.locator("#main").get_by_text(confirm_snippet, exact=False).last.wait_for(
+            state="visible", timeout=send_timeout
+        )
+    page.wait_for_timeout(2000)
 
 
 def pair_whatsapp_session(
@@ -555,12 +606,13 @@ def send_alert_to_whatsapp_group(
                     search_timeout_ms=search_timeout,
                     logger=logger,
                 )
-                msg_box = page.locator("#main footer div[contenteditable='true']").first
-                msg_box.wait_for(state="visible", timeout=search_timeout)
-                msg_box.click()
-                msg_box.fill(alert_message)
-                page.keyboard.press("Enter")
-                page.wait_for_timeout(2000)
+                _send_text_message_in_open_chat(
+                    page=page,
+                    text=alert_message,
+                    confirm_snippet="Alerta DisparoFaturamento",
+                    search_timeout=search_timeout,
+                    send_timeout=30000,
+                )
                 logger.info("Alerta de falha enviado para '%s'.", target_value)
 
             context.close()

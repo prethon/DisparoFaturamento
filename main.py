@@ -205,6 +205,8 @@ def main() -> int:
     summary_message = build_executive_summary(artifacts=artifacts, settings=settings, logger=logger)
     if summary_message:
         logger.info("Resumo executivo extraído com sucesso dos PDFs.")
+    else:
+        logger.warning("Resumo executivo não gerado (desativado ou layout do PDF não reconhecido).")
 
     try:
         send_reports_to_whatsapp_group(

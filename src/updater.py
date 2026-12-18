@@ -6,6 +6,8 @@ import logging
 import os
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
@@ -174,6 +176,47 @@ def check_and_update(
         return False
 
     logger.info("Nova versão disponível: %s -> %s. Aplicando atualização...", local_ver, remote_ver)
+    req_file = paths.root / "requirements.txt"
+    old_req = req_file.read_text(encoding="utf-8") if req_file.exists() else ""
+
     updated_count = _download_and_apply_zip(paths, repo_slug, branch, token, logger)
+    new_req = req_file.read_text(encoding="utf-8") if req_file.exists() else ""
+
+    env = os.environ.copy()
+    env["PLAYWRIGHT_BROWSERS_PATH"] = str(paths.browsers_dir)
+
+    if new_req != old_req and req_file.exists():
+        logger.info("requirements.txt atualizado. Instalando dependências...")
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-r", str(req_file)],
+            cwd=str(paths.root),
+            env=env,
+            check=False,
+        )
+
+    # Garante que o Chromium compatível com o Playwright atual esteja instalado
+    check_browser = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import os, sys; from playwright.sync_api import sync_playwright; "
+                "p = sync_playwright().start(); exe = p.chromium.executable_path; p.stop(); "
+                "sys.exit(0 if os.path.exists(exe) else 1)"
+            ),
+        ],
+        cwd=str(paths.root),
+        env=env,
+        check=False,
+    )
+    if check_browser.returncode != 0:
+        logger.info("Baixando versão compatível do Chromium para o Playwright...")
+        subprocess.run(
+            [sys.executable, "-m", "playwright", "install", "chromium"],
+            cwd=str(paths.root),
+            env=env,
+            check=False,
+        )
+
     logger.info("Atualização para v%s concluída (%d arquivos atualizados).", remote_ver, updated_count)
     return True

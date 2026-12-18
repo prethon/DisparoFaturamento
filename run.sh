@@ -32,8 +32,9 @@ if ! python -c "import playwright, yaml, dotenv, pypdf" >/dev/null 2>&1; then
   pip install -r "$BASE_DIR/requirements.txt"
 fi
 
-# Garante que o navegador Chromium do Playwright esteja instalado na pasta local
-if [ ! -d "$PLAYWRIGHT_BROWSERS_PATH" ] || [ -z "$(ls -A "$PLAYWRIGHT_BROWSERS_PATH" 2>/dev/null)" ]; then
+# Garante que o Chromium compatível com o Playwright atual esteja instalado
+mkdir -p "$PLAYWRIGHT_BROWSERS_PATH"
+if ! python -c "import os, sys; from playwright.sync_api import sync_playwright; p = sync_playwright().start(); exe = p.chromium.executable_path; p.stop(); sys.exit(0 if os.path.exists(exe) else 1)" >/dev/null 2>&1; then
   echo "[run.sh] Baixando Chromium do Playwright em $PLAYWRIGHT_BROWSERS_PATH..."
   python -m playwright install chromium
 fi

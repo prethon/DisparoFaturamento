@@ -53,9 +53,9 @@ if errorlevel 1 (
     )
 )
 
-REM Garante que o Chromium do Playwright esteja instalado na pasta local
+REM Garante que o Chromium compativel com o Playwright atual esteja instalado
 if not exist "%PLAYWRIGHT_BROWSERS_PATH%" mkdir "%PLAYWRIGHT_BROWSERS_PATH%"
-dir /b "%PLAYWRIGHT_BROWSERS_PATH%" | findstr "." >nul 2>&1
+python -c "import os, sys; from playwright.sync_api import sync_playwright; p = sync_playwright().start(); exe = p.chromium.executable_path; p.stop(); sys.exit(0 if os.path.exists(exe) else 1)" >nul 2>&1
 if errorlevel 1 (
     echo [run.bat] Baixando Chromium do Playwright em %PLAYWRIGHT_BROWSERS_PATH%...
     python -m playwright install chromium

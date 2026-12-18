@@ -77,16 +77,35 @@ def _wait_for_wpp_authenticated(
     logger: logging.Logger,
 ) -> None:
     """Garante que o WhatsApp Web está autenticado; se necessário em modo visível, aguarda QR Code."""
+    if headless:
+        qr_prompt = page.get_by_text("Escaneie para entrar", exact=False).or_(
+            page.get_by_text("Scan to log in", exact=False)
+        )
+        # Aguarda até 35s pela lista de conversas, mas aborta rápido se a tela de QR aparecer
+        elapsed = 0
+        step_ms = 500
+        while elapsed < 35000:
+            if page.locator(chat_list_selector).first.is_visible():
+                logger.info("Sessão do WhatsApp Web autenticada.")
+                return
+            if qr_prompt.first.is_visible():
+                raise WhatsAppSendError(
+                    "Sessão do WhatsApp Web desconectada (QR Code exibido). "
+                    "Clique em 'Parear WhatsApp (QR Code)' para conectar novamente."
+                )
+            page.wait_for_timeout(step_ms)
+            elapsed += step_ms
+        raise WhatsAppSendError(
+            "Sessão do WhatsApp Web não autenticada em modo headless (timeout 35s). "
+            "Clique em 'Parear WhatsApp (QR Code)' para validar."
+        )
+
     try:
-        page.wait_for_selector(chat_list_selector, state="visible", timeout=15000)
+        page.wait_for_selector(chat_list_selector, state="visible", timeout=20000)
         logger.info("Sessão do WhatsApp Web autenticada.")
         return
     except PlaywrightTimeoutError:
-        if headless:
-            raise WhatsAppSendError(
-                "Sessão do WhatsApp Web não autenticada em modo headless. "
-                "Execute primeiro com '--wpp-login' para ler o QR Code."
-            )
+        pass
 
     logger.info(
         "Sessão ainda não autenticada. Escaneie o QR Code na janela do navegador (aguardando até %ds)...",
@@ -109,6 +128,9 @@ def _parse_phone_numbers(raw_phones: Any) -> list[str]:
     for item in items:
         digits = re.sub(r"\D", "", item)
         if digits:
+            # Se informou apenas DDD + número (10 ou 11 dígitos), adiciona DDI 55 (Brasil)
+            if len(digits) in (10, 11):
+                digits = f"55{digits}"
             numbers.append(digits)
     return numbers
 

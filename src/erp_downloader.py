@@ -300,9 +300,9 @@ def download_erp_reports(
     if not erp_url:
         raise ErpDownloadError("URL do ERP não configurada em config/settings.yaml (erp.url).")
 
-    nav_timeout = int(timeouts.get("navigation_ms", 30000))
-    elem_timeout = int(timeouts.get("element_ms", 15000))
-    dl_timeout = int(timeouts.get("download_ms", 60000))
+    nav_timeout = max(90000, int(timeouts.get("navigation_ms", 90000)))
+    elem_timeout = max(20000, int(timeouts.get("element_ms", 20000)))
+    dl_timeout = max(60000, int(timeouts.get("download_ms", 60000)))
     filename_pattern = str(output_cfg.get("filename_pattern", "relatorio_{tipo}_{timestamp}.pdf"))
     download_mode = str(erp_cfg.get("download_mode", "popup")).lower()
 

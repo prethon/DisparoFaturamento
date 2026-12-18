@@ -94,8 +94,8 @@ erp:
       name: "Gerar Relatório [F2]"
 
   timeouts:
-    navigation_ms: 30000
-    element_ms: 15000
+    navigation_ms: 90000
+    element_ms: 20000
     download_ms: 60000
   recovery:
     max_attempts: 4
